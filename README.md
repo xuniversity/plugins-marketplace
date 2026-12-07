@@ -23,6 +23,7 @@
 - `ui-in-place-mockup`
 - `agent-dispatch`
 - `codeup-task`
+- `feature-user-manual`
 
 当前 CLI 工具：
 
@@ -49,7 +50,8 @@
     ├── university-formal-doc/
     ├── ui-in-place-mockup/
     ├── agent-dispatch/
-    └── codeup-task/
+    ├── codeup-task/
+    └── feature-user-manual/
 ```
 
 `riper-workflow` 内包含以下 skills：
@@ -115,6 +117,7 @@ claude plugin marketplace add /绝对路径/plugins-marketplace
 - 需要基于系统截图按前端设计 Token 做高保真局部 UI 改图时：安装 `ui-in-place-mockup`
 - 需要按显式指令将任务分发给 Codex / Cursor / DeepSeek / Gemini 4 并跟进验收时：安装 `agent-dispatch`
 - 需要按产品规范整理简短的 Codeup/云效需求任务时：安装 `codeup-task`
+- 需要为已开发或已上线功能生成图文并茂的操作手册与培训指南（Markdown 预览 + 一键导出 Word `.docx`）时：安装 `feature-user-manual`
 
 ---
 
@@ -144,6 +147,7 @@ git clone https://github.com/xuniversity/plugins-marketplace.git
 13. 如果需要基于已有页面截图（可选参考图）按前端设计 Token 快速生成局部 UI 微调设计稿，安装 `ui-in-place-mockup`。
 14. 如果需要按显式指令把子任务分发给 Codex / Cursor / DeepSeek / Gemini 4 并保留会话 ID 跟进验收，安装 `agent-dispatch`。
 15. 如果需要把产品需求整理为简短规范的 Codeup / 云效任务（或按授权写入云效），安装 `codeup-task`。
+16. 如果需要为已开发或即将上线的功能生成图文并茂的用户操作手册与培训指南（支持源码核对、PC/H5 脱敏截图、Markdown 预览与内置脚本一键导出出版级 Word `.docx`），安装 `feature-user-manual`。
 
 如果只是浏览或维护技能源文件，请直接查看仓库根目录 `skills/`。
 
@@ -165,7 +169,7 @@ git clone https://github.com/xuniversity/plugins-marketplace.git
 
 ### 方式一：使用 `agy plugin install` 安装单个插件（推荐）
 
-新上架的 `university-formal-doc`、`ui-in-place-mockup`、`agent-dispatch`、`codeup-task` 均已内置 Antigravity 原生 `plugin.json`，可直接通过 `agy` CLI 安装；仅包含 `.claude-plugin/plugin.json` 的既有插件（如 `kepler-rules`、`riper-workflow`、`yunxiao-bug-export` 等）也会在安装时由 `agy plugin install` 自动转换为 Antigravity 插件格式：
+新上架的 `university-formal-doc`、`ui-in-place-mockup`、`agent-dispatch`、`codeup-task`、`feature-user-manual` 均已内置 Antigravity 原生 `plugin.json`，可直接通过 `agy` CLI 安装；仅包含 `.claude-plugin/plugin.json` 的既有插件（如 `kepler-rules`、`riper-workflow`、`yunxiao-bug-export` 等）也会在安装时由 `agy plugin install` 自动转换为 Antigravity 插件格式：
 
 ```bash
 cd plugins-marketplace
@@ -175,6 +179,7 @@ agy plugin install ./plugins/university-formal-doc
 agy plugin install ./plugins/ui-in-place-mockup
 agy plugin install ./plugins/agent-dispatch
 agy plugin install ./plugins/codeup-task
+agy plugin install ./plugins/feature-user-manual
 ```
 
 常用插件管理命令（也可以在 Antigravity 侧栏 Customizations 页面直接开关和卸载）：
@@ -191,7 +196,7 @@ agy plugin uninstall <name>  # 卸载插件
 如果不希望每次更新都重新执行 `agy plugin install`，可在 Antigravity 全局配置目录 `~/.gemini/config/`（或具体项目的 `.agents/` 目录）通过 JSON 清单直接引用本仓库路径，之后只需 `git pull` 即可同步更新：
 
 1. **挂载原生插件（`~/.gemini/config/plugins.json`）**  
-   注意：`plugins.json` 的 `entries` 只会扫描包含原生 `plugin.json` 的插件目录（如 `university-formal-doc`、`ui-in-place-mockup`、`agent-dispatch`、`codeup-task`）。
+   注意：`plugins.json` 的 `entries` 只会扫描包含原生 `plugin.json` 的插件目录（如 `university-formal-doc`、`ui-in-place-mockup`、`agent-dispatch`、`codeup-task`、`feature-user-manual`）。
 
    ```json
    {
@@ -202,7 +207,8 @@ agy plugin uninstall <name>  # 卸载插件
            "university-formal-doc",
            "ui-in-place-mockup",
            "agent-dispatch",
-           "codeup-task"
+           "codeup-task",
+           "feature-user-manual"
          ]
        }
      ]

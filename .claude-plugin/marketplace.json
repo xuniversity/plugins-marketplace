@@ -105,6 +105,17 @@
       "source": "./plugins/codeup-task",
       "category": "productivity",
       "homepage": "https://github.com/xuniversity/plugins-marketplace"
+    },
+    {
+      "name": "feature-user-manual",
+      "description": "基于真实源码与脱敏实景截图，端到端生成图文并茂的功能操作手册与培训指南（Markdown 预览 + 内置脚本一键导出出版级 Word .docx）。",
+      "author": {
+        "name": "Kepler Team",
+        "email": "engineering@xuniversity.net"
+      },
+      "source": "./plugins/feature-user-manual",
+      "category": "productivity",
+      "homepage": "https://github.com/xuniversity/plugins-marketplace"
     }
   ]
 }

@@ -1,0 +1,41 @@
+{
+  "name": "feature-user-manual",
+  "version": "0.1.0",
+  "description": "基于真实源码与实景截图生成图文并茂的功能操作手册与培训指南，支持 Markdown 预览与内置脚本一键渲染出版级 Word（.docx）。",
+  "author": {
+    "name": "xuniversity",
+    "email": "engineering@xuniversity.net",
+    "url": "https://github.com/xuniversity"
+  },
+  "homepage": "https://github.com/xuniversity/plugins-marketplace",
+  "repository": "https://github.com/xuniversity/plugins-marketplace",
+  "license": "UNLICENSED",
+  "keywords": [
+    "user-manual",
+    "operation-guide",
+    "training-manual",
+    "docx",
+    "screenshots"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "功能操作手册生成",
+    "shortDescription": "按源码与实景截图生成图文操作手册并导出 Word",
+    "longDescription": "覆盖源码规则核对、PC/H5 实景截图规划与隐私脱敏、五段式手册架构编写及配置驱动的 Word（.docx）渲染引擎（含高 DPI 流程图自动绘制、移动端双图并排与 PDF 逐页视觉验收）。",
+    "developerName": "xuniversity",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/xuniversity/plugins-marketplace",
+    "privacyPolicyURL": "https://github.com/xuniversity/plugins-marketplace",
+    "termsOfServiceURL": "https://github.com/xuniversity/plugins-marketplace",
+    "defaultPrompt": [
+      "给刚做完的这个业务模块生成一份图文并茂的用户操作手册，先出 Markdown 预览稿。",
+      "基于真实页面截图和后端规则，帮我做一份管理员与用户双角色培训手册并导出 Word。",
+      "把这份操作手册导出为学术绿主题的出版级 .docx，并转 PDF 抽查封面与排版。"
+    ],
+    "brandColor": "#1D4ED8"
+  }
+}

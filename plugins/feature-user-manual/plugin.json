@@ -1,0 +1,17 @@
+{
+  "name": "feature-user-manual",
+  "displayName": "功能操作手册与培训指南生成",
+  "version": "0.1.0",
+  "description": "完成功能开发或上线后，基于真实源码与页面实景截图自动生成图文并茂的用户操作手册与培训指南，支持先出 Markdown 预览稿、按需一键渲染出版级 Word（.docx）并完成 PDF 逐页视觉验收。",
+  "author": {
+    "name": "xuniversity",
+    "url": "https://github.com/xuniversity"
+  },
+  "homepage": "https://github.com/xuniversity/plugins-marketplace",
+  "repository": "https://github.com/xuniversity/plugins-marketplace",
+  "suggestedPrompts": [
+    "给刚做完的这个业务模块生成一份图文并茂的用户操作手册，先出 Markdown 预览稿。",
+    "基于真实页面截图和后端规则，帮我做一份管理员与用户双角色培训手册并导出 Word。",
+    "把这份操作手册导出为学术绿主题的出版级 .docx，并转 PDF 抽查封面与排版。"
+  ]
+}
