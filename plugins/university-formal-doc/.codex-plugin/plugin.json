@@ -1,0 +1,41 @@
+{
+  "name": "university-formal-doc",
+  "version": "0.1.0",
+  "description": "面向高校客户编制、润色、审校与排版正式对外文书，确保措辞分寸、范围边界、模板沿用与交付前机械核验。",
+  "author": {
+    "name": "xuniversity",
+    "email": "engineering@xuniversity.net",
+    "url": "https://github.com/xuniversity"
+  },
+  "homepage": "https://github.com/xuniversity/plugins-marketplace",
+  "repository": "https://github.com/xuniversity/plugins-marketplace",
+  "license": "UNLICENSED",
+  "keywords": [
+    "university",
+    "formal-doc",
+    "docx",
+    "acceptance-report",
+    "proposal"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "高校正式文书规范",
+    "shortDescription": "高校对外文书措辞、模板复刻与交付核验",
+    "longDescription": "涵盖情况/延期说明、立项申报与报价、功能测试与 1:1 复测报告、师生上线指南及招采技术规格，内置五大铁律、雷区对照与 12 项交付前红线检查清单。",
+    "developerName": "xuniversity",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/xuniversity/plugins-marketplace",
+    "privacyPolicyURL": "https://github.com/xuniversity/plugins-marketplace",
+    "termsOfServiceURL": "https://github.com/xuniversity/plugins-marketplace",
+    "defaultPrompt": [
+      "基于原有 Word 底稿改写这份面向高校的延期情况说明，保留原排版并润色措辞。",
+      "按高校立项口径优化这份项目建设方案与预算报价，并完成交付前红线核验。",
+      "对照首轮功能测试报告逐条闭环这份回归复测报告，排查时间线与算术一致性。"
+    ],
+    "brandColor": "#2F6FEB"
+  }
+}

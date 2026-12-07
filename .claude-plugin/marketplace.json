@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "kepler-skills-marketplace",
-  "description": "Kepler 团队技能市场，统一分发 Claude Code 与 Codex 可复用技能。",
+  "description": "Kepler 团队技能市场，统一分发 Claude Code、Codex 与 Antigravity 可复用技能。",
   "owner": {
     "name": "Kepler Team",
     "email": "engineering@xuniversity.net"
@@ -60,6 +60,50 @@
       },
       "source": "./plugins/frontend-project-starter",
       "category": "development",
+      "homepage": "https://github.com/xuniversity/plugins-marketplace"
+    },
+    {
+      "name": "university-formal-doc",
+      "description": "高校正式文书编写与交付规范，覆盖情况说明、立项方案、项目简介、预算报价、验收/复测报告、师生通知与招采技术规格。",
+      "author": {
+        "name": "Kepler Team",
+        "email": "engineering@xuniversity.net"
+      },
+      "source": "./plugins/university-formal-doc",
+      "category": "productivity",
+      "homepage": "https://github.com/xuniversity/plugins-marketplace"
+    },
+    {
+      "name": "ui-in-place-mockup",
+      "description": "基于已有系统截图（可选叠加参考图），严格按前端设计 Token 输出高保真原位局部 UI 微调设计稿。",
+      "author": {
+        "name": "Kepler Team",
+        "email": "engineering@xuniversity.net"
+      },
+      "source": "./plugins/ui-in-place-mockup",
+      "category": "development",
+      "homepage": "https://github.com/xuniversity/plugins-marketplace"
+    },
+    {
+      "name": "agent-dispatch",
+      "description": "多引擎任务分发与跟进插件，支持在用户显式要求派单时调度 Codex、Cursor、DeepSeek 或 Gemini 4 执行并跟进验收。",
+      "author": {
+        "name": "Kepler Team",
+        "email": "engineering@xuniversity.net"
+      },
+      "source": "./plugins/agent-dispatch",
+      "category": "productivity",
+      "homepage": "https://github.com/xuniversity/plugins-marketplace"
+    },
+    {
+      "name": "codeup-task",
+      "description": "将产品需求整理为简短的 Codeup／云效任务；已有需求文档时默认只附链接，否则按背景、需求、验收目标、优先级四项整理并支持授权写入。",
+      "author": {
+        "name": "Kepler Team",
+        "email": "engineering@xuniversity.net"
+      },
+      "source": "./plugins/codeup-task",
+      "category": "productivity",
       "homepage": "https://github.com/xuniversity/plugins-marketplace"
     }
   ]

@@ -1,0 +1,41 @@
+{
+  "name": "ui-in-place-mockup",
+  "version": "0.1.0",
+  "description": "基于已有系统截图（可选叠加参考图），严格按前端设计 Token 进行高保真原位局部 UI 改图与设计稿微调。",
+  "author": {
+    "name": "xuniversity",
+    "email": "engineering@xuniversity.net",
+    "url": "https://github.com/xuniversity"
+  },
+  "homepage": "https://github.com/xuniversity/plugins-marketplace",
+  "repository": "https://github.com/xuniversity/plugins-marketplace",
+  "license": "UNLICENSED",
+  "keywords": [
+    "ui-mockup",
+    "in-place-edit",
+    "design-tokens",
+    "image-generation",
+    "frontend"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "原位局部 UI 改图",
+    "shortDescription": "按前端规范基于截图快速出局部 UI 微调稿",
+    "longDescription": "内建 4 段式提示词模板与前端设计 Token 摘要，支持单图微调与双图参考融合，严控底图结构还原与极速单次出图。",
+    "developerName": "xuniversity",
+    "category": "Coding",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/xuniversity/plugins-marketplace",
+    "privacyPolicyURL": "https://github.com/xuniversity/plugins-marketplace",
+    "termsOfServiceURL": "https://github.com/xuniversity/plugins-marketplace",
+    "defaultPrompt": [
+      "基于这张系统页面截图局部微调设计稿，把筛选区收拢为单行紧凑工具栏。",
+      "参考这张外部系统截图的交互布局，按我们的前端规范为当前页面出局部改版效果图。",
+      "帮我检查这张 UI 微调设计稿是否符合前端视觉与表格页规范。"
+    ],
+    "brandColor": "#1677FF"
+  }
+}

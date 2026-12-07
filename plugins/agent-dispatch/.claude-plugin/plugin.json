@@ -1,0 +1,8 @@
+{
+  "name": "agent-dispatch",
+  "description": "多引擎任务分发与跟进插件，支持在用户显式要求派单时调度 Codex、Cursor、DeepSeek 或 Gemini 4 执行并跟进验收。",
+  "author": {
+    "name": "xuniversity",
+    "email": "engineering@xuniversity.net"
+  }
+}

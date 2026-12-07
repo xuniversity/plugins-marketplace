@@ -1,0 +1,17 @@
+{
+  "name": "university-formal-doc",
+  "displayName": "高校正式文书编写与交付规范",
+  "version": "0.1.0",
+  "description": "面向高校客户编制、润色、审校与排版正式对外文书（情况说明、立项方案、项目简介、报价明细、验收与回归测试报告、师生通知与招采技术规格），确保措辞分寸、边界清晰、模板复刻与交付前核验。",
+  "author": {
+    "name": "xuniversity",
+    "url": "https://github.com/xuniversity"
+  },
+  "homepage": "https://github.com/xuniversity/plugins-marketplace",
+  "repository": "https://github.com/xuniversity/plugins-marketplace",
+  "suggestedPrompts": [
+    "基于原有 Word 底稿改写这份面向高校的延期情况说明，保留原排版并润色措辞。",
+    "按高校立项口径优化这份项目建设方案与预算报价，并完成交付前红线核验。",
+    "对照首轮功能测试报告逐条闭环这份回归复测报告，排查时间线与算术一致性。"
+  ]
+}

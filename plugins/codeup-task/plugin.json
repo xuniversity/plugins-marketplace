@@ -1,0 +1,17 @@
+{
+  "name": "codeup-task",
+  "displayName": "Codeup / 云效需求任务整理",
+  "version": "0.1.0",
+  "description": "将产品需求整理为简短规范的 Codeup/云效任务；已有需求文档时默认只附链接，否则按背景、需求、验收目标、优先级四项输出，并支持按明确授权写入云效 Projex。",
+  "author": {
+    "name": "xuniversity",
+    "url": "https://github.com/xuniversity"
+  },
+  "homepage": "https://github.com/xuniversity/plugins-marketplace",
+  "repository": "https://github.com/xuniversity/plugins-marketplace",
+  "suggestedPrompts": [
+    "把这段产品需求整理成一条简短的 Codeup 任务草稿。",
+    "这个需求已有飞书文档链接，帮我按只附链接的规范整理并写入云效指定项目。",
+    "帮我把这条反馈拆成背景、需求、验收目标、优先级四项，缺失信息标待确认。"
+  ]
+}

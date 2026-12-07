@@ -1,0 +1,8 @@
+{
+  "name": "codeup-task",
+  "description": "将产品需求整理为简短的 Codeup／云效任务；已有需求文档时默认只附链接，否则使用背景、需求、验收目标、优先级四项。",
+  "author": {
+    "name": "xuniversity",
+    "email": "engineering@xuniversity.net"
+  }
+}

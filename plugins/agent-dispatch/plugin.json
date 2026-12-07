@@ -1,0 +1,17 @@
+{
+  "name": "agent-dispatch",
+  "displayName": "多引擎任务分发与跟进（Agent Dispatch）",
+  "version": "0.1.0",
+  "description": "仅在用户显式要求派单/分发时，通过统一脚本将任务分发给 Codex（Sol/Astra）、Cursor、DeepSeek 或 Gemini 4 执行，并保留 session_id 支持主控独立验收与原上下文返工跟进。",
+  "author": {
+    "name": "xuniversity",
+    "url": "https://github.com/xuniversity"
+  },
+  "homepage": "https://github.com/xuniversity/plugins-marketplace",
+  "repository": "https://github.com/xuniversity/plugins-marketplace",
+  "suggestedPrompts": [
+    "把这项只读代码评审任务分发给 Codex Sol 执行，完成后由你核查结论。",
+    "将这两个独立模块分别派给 Gemini 与 Cursor 并行改动，先建 worktree 隔离再验收合流。",
+    "根据上一轮 dispatch 返回的 run_id 打回返工，修复刚核查出的问题并重跑单测。"
+  ]
+}

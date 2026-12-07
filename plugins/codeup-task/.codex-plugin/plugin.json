@@ -1,0 +1,41 @@
+{
+  "name": "codeup-task",
+  "version": "0.1.0",
+  "description": "将产品需求整理为简短的 Codeup／云效任务；已有需求文档时默认只附链接，否则使用背景、需求、验收目标、优先级四项，支持按明确授权写入云效项目。",
+  "author": {
+    "name": "xuniversity",
+    "email": "engineering@xuniversity.net",
+    "url": "https://github.com/xuniversity"
+  },
+  "homepage": "https://github.com/xuniversity/plugins-marketplace",
+  "repository": "https://github.com/xuniversity/plugins-marketplace",
+  "license": "UNLICENSED",
+  "keywords": [
+    "codeup",
+    "yunxiao",
+    "projex",
+    "product-requirement",
+    "task"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Codeup / 云效需求任务",
+    "shortDescription": "按产品规范整理需求草稿或授权写入云效任务",
+    "longDescription": "以简短直接的产品口吻整理任务：有需求文档时只保留文档链接不搬运正文；无文档时严格按背景、需求、验收目标、优先级输出，缺失信息不臆测扩展。",
+    "developerName": "xuniversity",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/xuniversity/plugins-marketplace",
+    "privacyPolicyURL": "https://github.com/xuniversity/plugins-marketplace",
+    "termsOfServiceURL": "https://github.com/xuniversity/plugins-marketplace",
+    "defaultPrompt": [
+      "把这段产品需求整理成一条简短的 Codeup 任务草稿。",
+      "这个需求已有飞书文档链接，帮我按只附链接的规范整理并写入云效指定项目。",
+      "帮我把这条反馈拆成背景、需求、验收目标、优先级四项，缺失信息标待确认。"
+    ],
+    "brandColor": "#2F6FEB"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "name": "agent-dispatch",
+  "version": "0.1.0",
+  "description": "多引擎任务分发与跟进插件，通过统一脚本调度 Codex、Cursor、DeepSeek 或 Gemini 4 执行任务并保留会话 ID 以便续聊验收。",
+  "author": {
+    "name": "xuniversity",
+    "email": "engineering@xuniversity.net",
+    "url": "https://github.com/xuniversity"
+  },
+  "homepage": "https://github.com/xuniversity/plugins-marketplace",
+  "repository": "https://github.com/xuniversity/plugins-marketplace",
+  "license": "UNLICENSED",
+  "keywords": [
+    "agent-dispatch",
+    "multi-agent",
+    "codex",
+    "cursor",
+    "deepseek",
+    "gemini"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "多引擎任务分发（Agent Dispatch）",
+    "shortDescription": "显式派单给 Codex / Cursor / DeepSeek / Gemini 并跟进验收",
+    "longDescription": "内置 dispatch_agent.py 统一调度脚本与 DeepSeek 路由补丁，支持只读评审、当前工作区修改、worktree 并行隔离及基于 run_id 的原会话返工续聊。",
+    "developerName": "xuniversity",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/xuniversity/plugins-marketplace",
+    "privacyPolicyURL": "https://github.com/xuniversity/plugins-marketplace",
+    "termsOfServiceURL": "https://github.com/xuniversity/plugins-marketplace",
+    "defaultPrompt": [
+      "把这项只读代码评审任务分发给 Codex Sol 执行，完成后由你核查结论。",
+      "将这两个独立模块分别派给 Gemini 与 Cursor 并行改动，先建 worktree 隔离再验收合流。",
+      "根据上一轮 dispatch 返回的 run_id 打回返工，修复刚核查出的问题并重跑单测。"
+    ],
+    "brandColor": "#2F6FEB"
+  }
+}

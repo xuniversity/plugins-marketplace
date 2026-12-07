@@ -1,0 +1,17 @@
+{
+  "name": "ui-in-place-mockup",
+  "displayName": "原图高还原 UI 局部微调设计稿",
+  "version": "0.1.0",
+  "description": "基于已有系统截图（可选叠加参考图），严格遵循前端设计 Token（配色、间距、圆角、字重、边框与组件规范）进行高保真原位局部 UI 改图。",
+  "author": {
+    "name": "xuniversity",
+    "url": "https://github.com/xuniversity"
+  },
+  "homepage": "https://github.com/xuniversity/plugins-marketplace",
+  "repository": "https://github.com/xuniversity/plugins-marketplace",
+  "suggestedPrompts": [
+    "基于这张系统页面截图局部微调设计稿，把筛选区收拢为单行紧凑工具栏。",
+    "参考这张外部系统截图的交互布局，按我们的前端规范为当前页面出局部改版效果图。",
+    "帮我检查这张 UI 微调设计稿是否符合前端视觉与表格页规范。"
+  ]
+}

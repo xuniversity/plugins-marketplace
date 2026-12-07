@@ -1,0 +1,8 @@
+{
+  "name": "ui-in-place-mockup",
+  "description": "基于已有系统截图（可选叠加参考图），严格按前端设计 Token 输出高保真原位局部 UI 微调设计稿。",
+  "author": {
+    "name": "xuniversity",
+    "email": "engineering@xuniversity.net"
+  }
+}
