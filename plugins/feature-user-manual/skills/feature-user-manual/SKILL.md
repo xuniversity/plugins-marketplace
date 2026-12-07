@@ -87,9 +87,10 @@ python3 -B <skill-dir>/scripts/render_manual_docx.py \
 内置脚本会自动完成：封面横幅与元数据卡片、紧凑型手册导览、高 DPI 业务闭环流程图绘制（替代 Word 不原生支持的 Mermaid）、三色 Callout 提示框、跨页自动重复表头的斑马纹表格、截图自动缩放描边、移动端 H5 双图并排排版及正文页眉页码。
 
 ### 第 6 步：PDF 视觉验收与交付收口
-1. 将生成的 `.docx` 转为临时 PDF 和 PNG 预览图（放在 `/tmp/`，验收后删除）：
+1. 将生成的 `.docx` 转为临时 PDF 和 PNG 预览图（放在 `/tmp/`，验收后删除），并顺手用 `pdffonts` 核查 PDF 实际嵌入字体无异常书法/艺术字体回退：
    ```bash
    soffice --headless --convert-to pdf --outdir /tmp/manual-preview "/path/to/目标.docx"
+   pdffonts /tmp/manual-preview/*.pdf
    pdftoppm -png -r 150 /tmp/manual-preview/*.pdf /tmp/manual-preview/page
    ```
 2. 逐页或重点抽查（**必查第 1 页封面、第 2 页起首、流程图页、跨页表格页、移动端双图页与末页**）：
