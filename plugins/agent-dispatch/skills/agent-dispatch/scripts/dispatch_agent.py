@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Unified dispatcher for Codex (Sol/Astra), Cursor, and DeepSeek CLIs."""
+"""Unified dispatcher for Codex (Sol/Astra), Cursor, DeepSeek, Gemini 4, and Antigravity Claude CLIs.
+
+Cursor GPT tiers (cursor-sol / cursor-sol-high) are kept for fallback but disabled by default (see CURSOR_GPT_ENABLED).
+"""
 
 from __future__ import annotations
 
@@ -9,6 +12,7 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -30,7 +34,13 @@ class TierSpec:
     default_model: str
     default_effort: str | None = None
     patch_file: str | None = None
+    disabled_reason: str | None = None
 
+
+# Codex 订阅状态：设为 False 可一键停用 Codex 档位（保留配置）。
+CODEX_ENABLED = True
+# Cursor 版 GPT 开关：当前已改回 Codex 订阅，保留配置，置为 True 即可恢复 cursor-sol / cursor-sol-high。
+CURSOR_GPT_ENABLED = False
 
 TIERS: dict[str, TierSpec] = {
     "codex-sol": TierSpec(
@@ -38,12 +48,46 @@ TIERS: dict[str, TierSpec] = {
         engine="codex",
         default_model="gpt-6.2-sol",
         default_effort="max",
+        disabled_reason=None
+        if CODEX_ENABLED
+        else "Codex 订阅已停用，codex-sol 不可用；可将 CURSOR_GPT_ENABLED 置为 True 后改用 cursor-sol。",
     ),
     "codex-astra": TierSpec(
         name="codex-astra",
         engine="codex",
-        default_model="gpt-6.2-astra",
+        default_model="gpt-6.3-astra",
+        default_effort="high",
+        disabled_reason=None
+        if CODEX_ENABLED
+        else "Codex 订阅已停用，codex-astra 不可用。",
+    ),
+    "codex-astra-max": TierSpec(
+        name="codex-astra-max",
+        engine="codex",
+        default_model="gpt-6.3-astra",
         default_effort="max",
+        disabled_reason=None
+        if CODEX_ENABLED
+        else "Codex 订阅已停用，codex-astra-max 不可用。",
+    ),
+    # 已停用（保留配置）：已改用 Codex 订阅，暂不使用 Cursor 版 GPT。
+    "cursor-sol": TierSpec(
+        name="cursor-sol",
+        engine="cursor",
+        default_model="gpt-6.2-sol-max",
+        default_effort="max",
+        disabled_reason=None
+        if CURSOR_GPT_ENABLED
+        else "Cursor 版 GPT 已停用，请改用 Codex 档位 --tier codex-sol（sol/gpt）或 codex-astra / codex-astra-max。",
+    ),
+    "cursor-sol-high": TierSpec(
+        name="cursor-sol-high",
+        engine="cursor",
+        default_model="gpt-6.2-sol-high",
+        default_effort="high",
+        disabled_reason=None
+        if CURSOR_GPT_ENABLED
+        else "Cursor 版 GPT 已停用，请改用 --tier codex-sol --effort high 或 codex-astra。",
     ),
     "cursor": TierSpec(
         name="cursor",
@@ -53,7 +97,7 @@ TIERS: dict[str, TierSpec] = {
     "deepseek": TierSpec(
         name="deepseek",
         engine="dsh",
-        default_model="deepseek-v4.1-flash",
+        default_model="deepseek-v4.1-flash-1214",
         default_effort="max",
         patch_file="dsh-deepseek-v4.1-max.patch.yml",
     ),
@@ -76,12 +120,48 @@ TIERS: dict[str, TierSpec] = {
         engine="agy",
         default_model="gemini-4-hydrogen-high",
     ),
-    "gemini-max": TierSpec(
-        name="gemini-max",
+    "gemini-neon": TierSpec(
+        name="gemini-neon",
         engine="agy",
-        default_model="gemini-4-hydrogen-xhigh",
+        default_model="gemini-4-neon-high",
+    ),
+    "claude-opus": TierSpec(
+        name="claude-opus",
+        engine="agy",
+        default_model="claude-opus-5-5-high",
+    ),
+    "claude-sonnet": TierSpec(
+        name="claude-sonnet",
+        engine="agy",
+        default_model="claude-sonnet-5-5-high",
     ),
 }
+
+
+TIER_ALIASES: dict[str, str] = {
+    "sol": "codex-sol",
+    "gpt": "codex-sol",
+    "gpt-max": "codex-sol",
+    "sol-max": "codex-sol",
+    "astra": "codex-astra",
+    "astra-high": "codex-astra",
+    "astra-max": "codex-astra-max",
+    "neon": "gemini-neon",
+    "neon-high": "gemini-neon",
+}
+
+
+def resolve_tier(name: str) -> TierSpec:
+    key = TIER_ALIASES.get(name, name)
+    if key not in TIERS:
+        raise ValueError(f"Unknown tier: {name}")
+    spec = TIERS[key]
+    if spec.disabled_reason:
+        raise ValueError(spec.disabled_reason)
+    return spec
+
+
+TIER_CHOICES = list(TIERS.keys()) + list(TIER_ALIASES.keys())
 
 
 def now_iso() -> str:
@@ -104,6 +184,72 @@ def resolve_binary(candidates: list[str]) -> str:
     raise FileNotFoundError(f"Executable not found among: {', '.join(candidates)}")
 
 
+_SEMVER_RE = re.compile(r"(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?")
+
+
+def _probe_binary_version(binary_path: str) -> tuple[int, int, int, int, str] | tuple[()]:
+    try:
+        proc = subprocess.run(
+            [binary_path, "--version"],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+    except Exception:
+        return ()
+    output = f"{proc.stdout}\n{proc.stderr}"
+    match = _SEMVER_RE.search(output)
+    if not match:
+        return ()
+    major, minor, patch, prerelease = match.groups()
+    return (int(major), int(minor), int(patch), 0 if prerelease else 1, prerelease or "")
+
+
+def resolve_codex_binary() -> str:
+    env_override = os.environ.get("AGY_CODEX_BIN")
+    if env_override:
+        return resolve_binary([env_override])
+
+    raw_candidates = [
+        "codex",
+        "~/Library/pnpm/bin/codex",
+        "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+        "/Applications/Codex.app/Contents/Resources/codex",
+    ]
+    resolved_candidates: list[str] = []
+    seen_realpaths: set[str] = set()
+    for candidate in raw_candidates:
+        expanded = os.path.expanduser(candidate)
+        path: str | None = None
+        if os.path.isabs(expanded):
+            if os.access(expanded, os.X_OK):
+                path = expanded
+        else:
+            path = shutil.which(candidate)
+        if not path:
+            continue
+        real = os.path.realpath(path)
+        if real in seen_realpaths:
+            continue
+        seen_realpaths.add(real)
+        resolved_candidates.append(path)
+
+    if not resolved_candidates:
+        raise FileNotFoundError(f"Executable not found among: {', '.join(raw_candidates)}")
+    if len(resolved_candidates) == 1:
+        return resolved_candidates[0]
+
+    best_path = resolved_candidates[0]
+    best_ver = _probe_binary_version(best_path)
+    for candidate_path in resolved_candidates[1:]:
+        ver = _probe_binary_version(candidate_path)
+        if ver > best_ver:
+            best_path = candidate_path
+            best_ver = ver
+    return best_path
+
+
 def read_prompt(prompt: str | None, prompt_file: str | None) -> str:
     if prompt is not None and prompt_file is not None:
         raise ValueError("Pass either --prompt or --prompt-file, not both.")
@@ -118,6 +264,55 @@ def read_prompt(prompt: str | None, prompt_file: str | None) -> str:
         if data:
             return data
     raise ValueError("Prompt is required via --prompt, --prompt-file, or stdin.")
+
+
+def _coerce_text(value: str | bytes | None) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, bytes):
+        return value.decode("utf-8", errors="replace")
+    return value
+
+
+def run_subprocess_capture(
+    cmd: list[str],
+    *,
+    cwd: Path,
+    timeout: int,
+    input_text: str | None = None,
+) -> tuple[int, str, str, bool]:
+    run_kwargs: dict[str, Any] = {
+        "cwd": str(cwd),
+        "capture_output": True,
+        "text": True,
+        "timeout": timeout,
+    }
+    if input_text is not None:
+        run_kwargs["input"] = input_text
+    else:
+        run_kwargs["stdin"] = subprocess.DEVNULL
+
+    try:
+        proc = subprocess.run(cmd, **run_kwargs)
+        return proc.returncode, proc.stdout or "", proc.stderr or "", False
+    except subprocess.TimeoutExpired as exc:
+        return 124, _coerce_text(exc.stdout), _coerce_text(exc.stderr), True
+
+
+def resolve_dsh_params(spec: TierSpec, args: argparse.Namespace) -> tuple[str, str | None]:
+    if getattr(args, "worktree", False):
+        raise ValueError(
+            f"Tier '{spec.name}' (engine 'dsh') does not support --worktree; create a git worktree manually and pass --cwd."
+        )
+    if args.model and args.model != spec.default_model:
+        raise ValueError(
+            f"Tier '{spec.name}' (engine 'dsh') fixes model='{spec.default_model}' via patch_file '{spec.patch_file}'; --model override is not supported."
+        )
+    if args.effort and args.effort != spec.default_effort:
+        raise ValueError(
+            f"Tier '{spec.name}' (engine 'dsh') fixes effort='{spec.default_effort}' via patch_file '{spec.patch_file}'; --effort override is not supported."
+        )
+    return spec.default_model, spec.default_effort
 
 
 def parse_json_lines(text: str) -> list[dict[str, Any]]:
@@ -148,7 +343,7 @@ def run_codex(
     timeout: int,
     last_msg_path: Path,
 ) -> dict[str, Any]:
-    codex_bin = resolve_binary(["codex", "~/Library/pnpm/bin/codex"])
+    codex_bin = resolve_codex_binary()
 
     if session_id:
         sandbox_value = {
@@ -200,16 +395,14 @@ def run_codex(
             cmd.append("--worktree")
         cmd.append("-")
 
-    proc = subprocess.run(
+    rc, stdout, stderr, timed_out = run_subprocess_capture(
         cmd,
-        cwd=str(workdir),
-        input=prompt,
-        capture_output=True,
-        text=True,
+        cwd=workdir,
         timeout=timeout,
+        input_text=prompt,
     )
 
-    events = parse_json_lines(proc.stdout)
+    events = parse_json_lines(stdout)
     resolved_session = session_id
     fallback_messages: list[str] = []
     errors: list[str] = []
@@ -244,23 +437,25 @@ def run_codex(
         final_message = fallback_messages[-1].strip()
 
     error_obj: dict[str, Any] | None = None
-    if proc.returncode != 0 or errors:
+    if timed_out:
+        error_obj = {"code": "TIMEOUT", "message": f"codex timed out after {timeout}s"}
+    elif rc != 0 or errors:
         error_obj = {
             "code": "CODEX_ERROR",
-            "message": "; ".join(errors) if errors else f"codex exited with code {proc.returncode}",
+            "message": "; ".join(errors) if errors else f"codex exited with code {rc}",
         }
 
-    status = "completed" if proc.returncode == 0 and not errors else "error"
+    status = "completed" if not timed_out and rc == 0 and not errors else "error"
     return {
         "cmd": cmd,
-        "exit_code": proc.returncode,
+        "exit_code": 124 if timed_out else rc,
         "status": status,
         "session_id": resolved_session,
         "final_message": final_message,
         "error": error_obj,
         "usage": usage,
-        "stdout": proc.stdout,
-        "stderr": proc.stderr,
+        "stdout": stdout,
+        "stderr": stderr,
     }
 
 
@@ -300,25 +495,18 @@ def run_cursor(
     safe_prompt = f" {prompt}" if prompt.startswith("-") else prompt
     cmd.append(safe_prompt)
 
-    proc = subprocess.run(
-        cmd,
-        cwd=str(workdir),
-        stdin=subprocess.DEVNULL,
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-    )
+    rc, stdout, stderr, timed_out = run_subprocess_capture(cmd, cwd=workdir, timeout=timeout)
 
-    events = parse_json_lines(proc.stdout)
+    events = parse_json_lines(stdout)
     payload: dict[str, Any] | None = None
     for ev in reversed(events):
         if ev.get("type") == "result" or "result" in ev or "session_id" in ev:
             payload = ev
             break
 
-    if payload is None and proc.stdout.strip().startswith("{"):
+    if payload is None and stdout.strip().startswith("{"):
         try:
-            parsed = json.loads(proc.stdout.strip())
+            parsed = json.loads(stdout.strip())
             if isinstance(parsed, dict):
                 payload = parsed
         except json.JSONDecodeError:
@@ -327,7 +515,7 @@ def run_cursor(
     resolved_session = session_id
     final_message = ""
     usage: dict[str, Any] | None = None
-    is_error = proc.returncode != 0
+    is_error = timed_out or rc != 0
     error_obj: dict[str, Any] | None = None
 
     if payload is not None:
@@ -340,27 +528,30 @@ def run_cursor(
             is_error = True
             error_obj = {
                 "code": payload.get("subtype") or "CURSOR_ERROR",
-                "message": final_message or proc.stderr.strip() or "cursor-agent returned is_error=true",
+                "message": final_message or stderr.strip() or "cursor-agent returned is_error=true",
             }
-    elif proc.stdout.strip():
-        final_message = proc.stdout.strip()
+    elif stdout.strip():
+        final_message = stdout.strip()
 
-    if is_error and error_obj is None:
+    if timed_out:
+        error_obj = {"code": "TIMEOUT", "message": f"cursor-agent timed out after {timeout}s"}
+    elif is_error and error_obj is None:
         error_obj = {
             "code": "CURSOR_ERROR",
-            "message": proc.stderr.strip() or final_message or f"cursor-agent exited with code {proc.returncode}",
+            "message": stderr.strip() or final_message or f"cursor-agent exited with code {rc}",
         }
 
+    exit_code = 124 if timed_out else (rc if rc != 0 else (1 if is_error else 0))
     return {
         "cmd": cmd,
-        "exit_code": proc.returncode if proc.returncode != 0 else (1 if is_error else 0),
+        "exit_code": exit_code,
         "status": "error" if is_error else "completed",
         "session_id": resolved_session,
         "final_message": final_message,
         "error": error_obj,
         "usage": usage,
-        "stdout": proc.stdout,
-        "stderr": proc.stderr,
+        "stdout": stdout,
+        "stderr": stderr,
     }
 
 
@@ -404,16 +595,9 @@ def run_dsh(
     safe_prompt = f" {prompt}" if prompt.startswith("-") else prompt
     cmd.append(safe_prompt)
 
-    proc = subprocess.run(
-        cmd,
-        cwd=str(workdir),
-        stdin=subprocess.DEVNULL,
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-    )
+    rc, stdout, stderr, timed_out = run_subprocess_capture(cmd, cwd=workdir, timeout=timeout)
 
-    events = parse_json_lines(proc.stdout)
+    events = parse_json_lines(stdout)
     resolved_session = session_id
     final_message = ""
     usage: dict[str, Any] | None = None
@@ -424,7 +608,7 @@ def run_dsh(
         ev_type = ev.get("type")
         if ev_type == "session" and ev.get("sessionId"):
             resolved_session = ev["sessionId"]
-        elif ev_type == "status" and ev.get("type") == "status":
+        elif ev_type == "status":
             if isinstance(ev.get("usage"), dict):
                 usage = ev["usage"]
         elif ev_type == "final":
@@ -445,23 +629,26 @@ def run_dsh(
                     else:
                         error_obj = {"code": "DSH_ERROR", "message": str(err)}
 
-    is_error = proc.returncode != 0 or kind == "error" or error_obj is not None
-    if is_error and error_obj is None:
+    is_error = timed_out or rc != 0 or kind == "error" or error_obj is not None
+    if timed_out:
+        error_obj = {"code": "TIMEOUT", "message": f"dsh timed out after {timeout}s"}
+    elif is_error and error_obj is None:
         error_obj = {
             "code": "DSH_ERROR",
-            "message": proc.stderr.strip() or f"dsh exited with code {proc.returncode}",
+            "message": stderr.strip() or f"dsh exited with code {rc}",
         }
 
+    exit_code = 124 if timed_out else (rc if rc != 0 else (1 if is_error else 0))
     return {
         "cmd": cmd,
-        "exit_code": proc.returncode if proc.returncode != 0 else (1 if is_error else 0),
+        "exit_code": exit_code,
         "status": "error" if is_error else "completed",
         "session_id": resolved_session,
         "final_message": final_message,
         "error": error_obj,
         "usage": usage,
-        "stdout": proc.stdout,
-        "stderr": proc.stderr,
+        "stdout": stdout,
+        "stderr": stderr,
     }
 
 
@@ -493,25 +680,18 @@ def run_agy(
 
     cmd.append(f"--print={prompt}")
 
-    proc = subprocess.run(
-        cmd,
-        cwd=str(workdir),
-        stdin=subprocess.DEVNULL,
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-    )
+    rc, stdout, stderr, timed_out = run_subprocess_capture(cmd, cwd=workdir, timeout=timeout)
 
-    events = parse_json_lines(proc.stdout)
+    events = parse_json_lines(stdout)
     payload: dict[str, Any] | None = None
     for ev in reversed(events):
         if "conversation_id" in ev or "response" in ev or "status" in ev:
             payload = ev
             break
 
-    if payload is None and proc.stdout.strip().startswith("{"):
+    if payload is None and stdout.strip().startswith("{"):
         try:
-            parsed = json.loads(proc.stdout.strip())
+            parsed = json.loads(stdout.strip())
             if isinstance(parsed, dict):
                 payload = parsed
         except json.JSONDecodeError:
@@ -521,7 +701,7 @@ def run_agy(
     final_message = ""
     usage: dict[str, Any] | None = None
     error_obj: dict[str, Any] | None = None
-    is_error = proc.returncode != 0
+    is_error = timed_out or rc != 0
 
     if payload is not None:
         resolved_session = payload.get("conversation_id") or resolved_session
@@ -541,27 +721,30 @@ def run_agy(
             else:
                 error_obj = {
                     "code": raw_status or "AGY_ERROR",
-                    "message": str(raw_error or final_message or proc.stderr.strip() or "agy returned non-success status"),
+                    "message": str(raw_error or final_message or stderr.strip() or "agy returned non-success status"),
                 }
-    elif proc.stdout.strip():
-        final_message = proc.stdout.strip()
+    elif stdout.strip():
+        final_message = stdout.strip()
 
-    if is_error and error_obj is None:
+    if timed_out:
+        error_obj = {"code": "TIMEOUT", "message": f"agy timed out after {timeout}s"}
+    elif is_error and error_obj is None:
         error_obj = {
             "code": "AGY_ERROR",
-            "message": proc.stderr.strip() or final_message or f"agy exited with code {proc.returncode}",
+            "message": stderr.strip() or final_message or f"agy exited with code {rc}",
         }
 
+    exit_code = 124 if timed_out else (rc if rc != 0 else (1 if is_error else 0))
     return {
         "cmd": cmd,
-        "exit_code": proc.returncode if proc.returncode != 0 else (1 if is_error else 0),
+        "exit_code": exit_code,
         "status": "error" if is_error else "completed",
         "session_id": resolved_session,
         "final_message": final_message,
         "error": error_obj,
         "usage": usage,
-        "stdout": proc.stdout,
-        "stderr": proc.stderr,
+        "stdout": stdout,
+        "stderr": stderr,
     }
 
 
@@ -647,14 +830,18 @@ def execute_turn(
 
 
 def cmd_run(args: argparse.Namespace) -> int:
-    spec = TIERS[args.tier]
+    spec = resolve_tier(args.tier)
     workdir = Path(args.cwd).expanduser().resolve()
     if not workdir.is_dir():
         raise FileNotFoundError(f"Working directory does not exist: {workdir}")
 
+    if spec.engine == "dsh":
+        model, effort = resolve_dsh_params(spec, args)
+    else:
+        model = args.model or spec.default_model
+        effort = args.effort or spec.default_effort
+
     prompt = read_prompt(args.prompt, args.prompt_file)
-    model = args.model or spec.default_model
-    effort = args.effort or spec.default_effort
 
     ts = datetime.now().strftime("%Y%m%d-%H%M%S")
     run_id = args.run_id or f"{ts}-{spec.name}-{uuid.uuid4().hex[:6]}"
@@ -692,6 +879,11 @@ def cmd_run(args: argparse.Namespace) -> int:
             {
                 "turn": 1,
                 "timestamp": now_iso(),
+                "tier": spec.name,
+                "model": model,
+                "effort": effort,
+                "mode": args.mode,
+                "workdir": str(workdir),
                 "prompt_preview": prompt[:240],
                 "status": res["status"],
                 "exit_code": res["exit_code"],
@@ -739,20 +931,22 @@ def cmd_resume(args: argparse.Namespace) -> int:
         session_id = args.session_id or record.get("session_id")
         workdir = Path(args.cwd or record["workdir"]).expanduser().resolve()
         mode = args.mode or record["mode"]
-        spec = TIERS[tier_name]
-        model = args.model or record.get("model") or spec.default_model
-        effort = args.effort or record.get("effort") or spec.default_effort
+        spec = resolve_tier(tier_name)
+        recorded_engine = record.get("engine")
+        if recorded_engine and recorded_engine != spec.engine:
+            raise ValueError(
+                f"Cannot resume run {record['run_id']}: recorded engine is '{recorded_engine}', "
+                f"but tier '{tier_name}' resolves to '{spec.engine}'."
+            )
         run_id = record["run_id"]
         turn_index = len(record.get("turns", [])) + 1
     else:
         if not args.tier or not args.session_id:
             raise ValueError("Pass --run-id, or pass both --tier and --session-id.")
-        spec = TIERS[args.tier]
+        spec = resolve_tier(args.tier)
         session_id = args.session_id
         workdir = Path(args.cwd or os.getcwd()).expanduser().resolve()
         mode = args.mode or "readonly"
-        model = args.model or spec.default_model
-        effort = args.effort or spec.default_effort
         ts = datetime.now().strftime("%Y%m%d-%H%M%S")
         run_id = f"{ts}-{spec.name}-resume-{uuid.uuid4().hex[:6]}"
         record_path = RUNS_DIR / f"{run_id}.json"
@@ -760,6 +954,17 @@ def cmd_resume(args: argparse.Namespace) -> int:
 
     if not session_id:
         raise ValueError("Cannot resume: session_id is empty in the target run record.")
+    if not workdir.is_dir():
+        raise FileNotFoundError(f"Working directory does not exist: {workdir}")
+
+    if spec.engine == "dsh":
+        model, effort = resolve_dsh_params(spec, args)
+    elif record is not None and args.tier and spec.name != record.get("tier"):
+        model = args.model or spec.default_model
+        effort = args.effort or spec.default_effort
+    else:
+        model = args.model or (record.get("model") if record else None) or spec.default_model
+        effort = args.effort or (record.get("effort") if record else None) or spec.default_effort
 
     prompt = read_prompt(args.prompt, args.prompt_file)
     res, log_path = execute_turn(
@@ -779,6 +984,11 @@ def cmd_resume(args: argparse.Namespace) -> int:
     turn_entry = {
         "turn": turn_index,
         "timestamp": now_iso(),
+        "tier": spec.name,
+        "model": model,
+        "effort": effort,
+        "mode": mode,
+        "workdir": str(workdir),
         "prompt_preview": prompt[:240],
         "status": res["status"],
         "exit_code": res["exit_code"],
@@ -806,6 +1016,12 @@ def cmd_resume(args: argparse.Namespace) -> int:
             "turns": [turn_entry],
         }
     else:
+        record["tier"] = spec.name
+        record["engine"] = spec.engine
+        record["model"] = model
+        record["effort"] = effort
+        record["mode"] = mode
+        record["workdir"] = str(workdir)
         record["session_id"] = res["session_id"] or session_id
         record["status"] = res["status"]
         record["exit_code"] = res["exit_code"]
@@ -872,12 +1088,12 @@ def cmd_show(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Dispatch and resume tasks across Codex (Sol/Astra), Cursor, DeepSeek, and Gemini 4."
+        description="Dispatch and resume tasks across Codex (Sol/Astra), Cursor, DeepSeek, Gemini 4, and Antigravity Claude (Opus/Sonnet)."
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_run = sub.add_parser("run", help="Start a new external agent run")
-    p_run.add_argument("--tier", required=True, choices=list(TIERS.keys()))
+    p_run.add_argument("--tier", required=True, choices=TIER_CHOICES)
     p_run.add_argument("--mode", default="readonly", choices=["readonly", "write", "full"])
     p_run.add_argument("--cwd", default=os.getcwd())
     p_run.add_argument("--model", default=None)
@@ -891,7 +1107,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_resume = sub.add_parser("resume", help="Resume an existing run/session for follow-up or rework")
     p_resume.add_argument("--run-id", default=None)
-    p_resume.add_argument("--tier", default=None, choices=list(TIERS.keys()))
+    p_resume.add_argument("--tier", default=None, choices=TIER_CHOICES)
     p_resume.add_argument("--session-id", default=None)
     p_resume.add_argument("--mode", default=None, choices=["readonly", "write", "full"])
     p_resume.add_argument("--cwd", default=None)

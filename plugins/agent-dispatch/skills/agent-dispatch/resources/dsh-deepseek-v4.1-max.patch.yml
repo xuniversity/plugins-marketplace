@@ -9,8 +9,9 @@
         api: openai-completions
         baseURL: https://amr-link.open-design.ai/v1
         models:
-          - id: deepseek-v4.1-flash
-            name: deepseek-v4.1-flash
+          - id: deepseek-v4.1-flash-1214
+            name: deepseek-v4.1-flash-1214
+            contextWindow: 1048000
             input:
               - text
               - image
@@ -22,5 +23,5 @@
   name: "@deepseek-ai/dsh-agent-default-model"
   config:
     provider: opendesign
-    model: deepseek-v4.1-flash
+    model: deepseek-v4.1-flash-1214
     reasoningEffort: max
