@@ -1,7 +1,7 @@
 {
   "name": "agent-dispatch",
-  "version": "0.2.0",
-  "description": "多引擎任务分发与跟进插件，通过统一脚本调度 Codex、Cursor、DeepSeek、Gemini 4 或 Claude 执行任务并保留会话 ID 以便续聊验收。",
+  "version": "0.2.1",
+  "description": "多引擎任务分发与跟进插件，通过统一脚本调度 Codex、Cursor、DeepSeek、Gemini（Helium / Neon）或 Claude 执行任务并保留会话 ID 以便续聊验收。",
   "author": {
     "name": "xuniversity",
     "email": "engineering@xuniversity.net",

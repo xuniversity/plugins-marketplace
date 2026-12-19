@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unified dispatcher for Codex (Sol/Astra), Cursor, DeepSeek, Gemini 4, and Antigravity Claude CLIs.
+"""Unified dispatcher for Codex (Sol/Astra), Cursor, DeepSeek, Gemini (Helium/Neon), and Antigravity Claude CLIs.
 
 Cursor GPT tiers (cursor-sol / cursor-sol-high) are kept for fallback but disabled by default (see CURSOR_GPT_ENABLED).
 """
@@ -118,7 +118,7 @@ TIERS: dict[str, TierSpec] = {
     "gemini": TierSpec(
         name="gemini",
         engine="agy",
-        default_model="gemini-4-hydrogen-high",
+        default_model="gemini-helium-high",
     ),
     "gemini-neon": TierSpec(
         name="gemini-neon",
@@ -146,6 +146,9 @@ TIER_ALIASES: dict[str, str] = {
     "astra": "codex-astra",
     "astra-high": "codex-astra",
     "astra-max": "codex-astra-max",
+    "helium": "gemini",
+    "helium-high": "gemini",
+    "gemini-helium": "gemini",
     "neon": "gemini-neon",
     "neon-high": "gemini-neon",
 }
@@ -1088,7 +1091,7 @@ def cmd_show(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Dispatch and resume tasks across Codex (Sol/Astra), Cursor, DeepSeek, Gemini 4, and Antigravity Claude (Opus/Sonnet)."
+        description="Dispatch and resume tasks across Codex (Sol/Astra), Cursor, DeepSeek, Gemini (Helium/Neon), and Antigravity Claude (Opus/Sonnet)."
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

@@ -115,7 +115,7 @@ claude plugin marketplace add /绝对路径/plugins-marketplace
 - 需要初始化前端设计系统、共享组件和 Iconify 规范时：安装 `frontend-project-starter`
 - 需要编写、改写或核验高校对外正式文书（情况说明、方案、报价、测试/复测报告等）时：安装 `university-formal-doc`
 - 需要基于系统截图按前端设计 Token 做高保真局部 UI 改图时：安装 `ui-in-place-mockup`
-- 需要按显式指令将任务分发给 Codex / Cursor / DeepSeek / Gemini 4 / Claude 并跟进验收时：安装 `agent-dispatch`
+- 需要按显式指令将任务分发给 Codex / Cursor / DeepSeek / Gemini（Helium / Neon）/ Claude 并跟进验收时：安装 `agent-dispatch`
 - 需要按产品规范整理简短的 Codeup/云效需求任务时：安装 `codeup-task`
 - 需要为已开发或已上线功能生成图文并茂的操作手册与培训指南（Markdown 预览 + 一键导出 Word `.docx`）时：安装 `feature-user-manual`
 
@@ -145,7 +145,7 @@ git clone https://github.com/xuniversity/plugins-marketplace.git
 11. 如果需要把明确任务委托给本机 Claude Code headless 执行，并由 Codex 回收状态和最终验收，安装 `delegate-to-claude`。
 12. 如果需要编制、审校或排版面向高校客户的正式对外文书（情况说明、立项方案、报价、验收/复测报告、师生指南、招采参数等），安装 `university-formal-doc`。
 13. 如果需要基于已有页面截图（可选参考图）按前端设计 Token 快速生成局部 UI 微调设计稿，安装 `ui-in-place-mockup`。
-14. 如果需要按显式指令把子任务分发给 Codex / Cursor / DeepSeek / Gemini 4 / Claude 并保留会话 ID 跟进验收，安装 `agent-dispatch`。
+14. 如果需要按显式指令把子任务分发给 Codex / Cursor / DeepSeek / Gemini（Helium / Neon）/ Claude 并保留会话 ID 跟进验收，安装 `agent-dispatch`。
 15. 如果需要把产品需求整理为简短规范的 Codeup / 云效任务（或按授权写入云效），安装 `codeup-task`。
 16. 如果需要为已开发或即将上线的功能生成图文并茂的用户操作手册与培训指南（支持源码核对、PC/H5 脱敏截图、Markdown 预览与内置脚本一键导出出版级 Word `.docx`），安装 `feature-user-manual`。
 

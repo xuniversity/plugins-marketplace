@@ -1,6 +1,6 @@
 {
   "name": "agent-dispatch",
-  "description": "多引擎任务分发与跟进插件，支持在用户显式要求派单时调度 Codex、Cursor、DeepSeek、Gemini 4 或 Claude 执行并跟进验收。",
+  "description": "多引擎任务分发与跟进插件，支持在用户显式要求派单时调度 Codex、Cursor、DeepSeek、Gemini（Helium / Neon）或 Claude 执行并跟进验收。",
   "author": {
     "name": "xuniversity",
     "email": "engineering@xuniversity.net"

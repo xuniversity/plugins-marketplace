@@ -1,7 +1,7 @@
 ---
 name: agent-dispatch
 description: >-
-  仅在用户显式要求将任务分发、派单或转交给 Codex（Sol / Astra，即 GPT-6.2 Sol / GPT-6.3 Astra）、Cursor、DeepSeek、Gemini 4
+  仅在用户显式要求将任务分发、派单或转交给 Codex（Sol / Astra，即 GPT-6.2 Sol / GPT-6.3 Astra）、Cursor、DeepSeek、Gemini（Helium / Neon）
   或 Claude（Antigravity Opus / Sonnet）执行并由主控跟进验收时使用。默认常规开发、排查或问答任务严禁自动触发分发。
 ---
 
@@ -12,7 +12,7 @@ description: >-
 ## 触发红线
 
 - **默认不分发**：用户没有明确要求分发给 Codex / GPT / Sol / Astra / Cursor / DeepSeek / Gemini / Claude 时，由主控直接完成任务，**严禁擅自把任务转包给外部 Agent**。
-- 只有当用户显式指令（例如：“派给 sol”、“用 gpt 改”、“派给 codex sol”、“用 astra 改一下”、“派给 astra max”、“用 cursor 改”、“让 deepseek 跑一下”、“用 gemini 改一下”、“派给 neon”、“派给 claude opus”、“用 claude sonnet 改一下”、“并行分发给 astra 和 gemini，你来跟进”）时，才激活本 Skill。
+- 只有当用户显式指令（例如：“派给 sol”、“用 gpt 改”、“派给 codex sol”、“用 astra 改一下”、“派给 astra max”、“用 cursor 改”、“让 deepseek 跑一下”、“用 gemini 改一下”、“派给 helium”、“派给 neon”、“派给 claude opus”、“用 claude sonnet 改一下”、“并行分发给 astra 和 gemini，你来跟进”）时，才激活本 Skill。
 - 用户说“gpt / sol / codex sol”时，派发 Codex 的 `codex-sol`；说“astra / codex astra”时，默认派发 `codex-astra`（`high`），重型攻坚或明确要更高深度时派 `codex-astra-max`（`max`）。Cursor 版 GPT（`cursor-sol` / `cursor-sol-high`）当前已停用。
 
 ## 预设级别与默认模型
@@ -24,7 +24,7 @@ description: >-
 | `codex-astra-max`（别名 `astra-max`） | `codex exec` | `gpt-6.3-astra` | `max` | 旗舰深度攻坚、复杂架构改造、疑难排查与交叉复核 |
 | `cursor` | `cursor-agent` | `grok-4.7-xhigh-fast`（Grok 4.7 EH fast） | `--mode ask` / `--force` | 中快节奏开发、敏捷迭代、常规页面/接口改动 |
 | `deepseek` | `dsh --profile headless` | `deepseek-v4.1-flash-1214`（`opendesign` 路由） | `reasoningEffort: max` | 轻量/高性价比/铺量任务（文档、脚本、单测、检索） |
-| `gemini` | `agy --print=...` | `gemini-4-hydrogen-high` | `--mode plan` / `--mode auto --dangerously-skip-permissions` | 日常前后端主力（常规开发、测试补齐、快速修改与并行子任务） |
+| `gemini`（别名 `helium` / `helium-high` / `gemini-helium`） | `agy --print=...` | `gemini-helium-high` | `--mode plan` / `--mode auto --dangerously-skip-permissions` | 日常前后端主力（常规开发、测试补齐、快速修改与并行子任务） |
 | `gemini-neon`（别名 `neon` / `neon-high`） | `agy --print=...` | `gemini-4-neon-high` | `--mode plan` / `--mode auto --dangerously-skip-permissions` | 重型多文件重构、跨前后端复杂联调、深度排查与交叉评审 |
 | `claude-opus` | `agy --print=...` | `claude-opus-5-5-high` | `--mode plan` / `--mode auto --dangerously-skip-permissions` | 复杂架构、疑难排查与高难度代码改造 |
 | `claude-sonnet` | `agy --print=...` | `claude-sonnet-5-5-high` | `--mode plan` / `--mode auto --dangerously-skip-permissions` | 中高配主力开发、常规功能实现与代码评审 |
@@ -33,7 +33,7 @@ description: >-
 >
 > 已停用：Cursor 版 GPT（`cursor-sol` / `cursor-sol-high`，配置保留在脚本中，将 `CURSOR_GPT_ENABLED` 置为 `True` 即可恢复）；`cursor`（Grok 4.7）保持可用。
 >
-> 注：Gemini 两档分流——常规前后端任务用 `gemini`（Hydrogen High），复杂/多文件/深度排查与交叉评审用 `gemini-neon`（Neon High）；如需更省额度可临时传 `--model gemini-4-neon-medium`。已移除性价比偏低的 `gemini-4-hydrogen-xhigh`（`gemini-max`）。
+> 注：Gemini 两档分流——常规前后端任务用 `gemini`（Helium High，`gemini-helium-high`，已替代原 Hydrogen），复杂/多文件/深度排查与交叉评审用 `gemini-neon`（Neon High，`gemini-4-neon-high`）；Helium 的 CLI 模型 ID 不含 `-4-`，临时切档可传 `--model gemini-helium-xhigh` / `gemini-helium-medium` / `gemini-helium-low` 或 `--model gemini-4-neon-medium`。
 >
 > 注：`claude-opus` 与 `claude-sonnet` 默认均走 `high` 档；若需临时切换同系列的 `medium` / `low` 档位，可额外传 `--model claude-opus-5-5-medium` / `--model claude-sonnet-5-5-low` 等。
 
@@ -75,7 +75,7 @@ python3 <skill-dir>/scripts/dispatch_agent.py run \
   --cwd /path/to/repo \
   --prompt "任务描述..."
 
-# 轻量高速修改（Gemini 4 Hydrogen）
+# 日常主力 / 轻量高速修改（Gemini Helium）
 python3 <skill-dir>/scripts/dispatch_agent.py run \
   --tier gemini \
   --mode write \
@@ -137,4 +137,4 @@ python3 <skill-dir>/scripts/dispatch_agent.py show --run-id <run_id>
 - **DeepSeek (`dsh`)**：`deepseek` 默认走 `opendesign` 的 `deepseek-v4.1-flash-1214` (`max`)；若返回 `QUOTA` / `402 insufficient_balance`，立即停止并如实告知用户充值或询问是否改用 `deepseek-official-flash` / `deepseek-official-pro`，严禁擅自降级模型。`stderr` 中出现的 `all_proxy names a SOCKS proxy` 为无害直连提示，可忽略。
 - **Codex**：不可传 `--ephemeral`，否则会话不会落盘导致无法 `resume`（脚本已禁止）；脚本会自动在 `PATH`、pnpm 全局目录及 ChatGPT.app 内置目录中优先选用版本最新的 `codex` 可执行文件（`gpt-6.3-astra` 需要较新版 CLI，如 `>= 0.177.3`；也可通过环境变量 `AGY_CODEX_BIN` 显式指定）。
 - **Cursor 版 GPT（已停用）**：`cursor-sol` / `cursor-sol-high` 已通过 `CURSOR_GPT_ENABLED = False` 停用，避免消耗 Cursor GPT 额度；需要切回时在脚本中改为 `True` 即可。`cursor`（Grok 4.7）不受影响。
-- **Antigravity (`agy`：Gemini 4 / Claude Opus / Sonnet)**：均通过本机 `agy` CLI 调度（`--print=...` 传入任务、`--output-format json` 返回 `conversation_id` 并支持 `--resume` 原会话跟进）。
+- **Antigravity (`agy`：Gemini Helium / Neon / Claude Opus / Sonnet)**：均通过本机 `agy` CLI 调度（`--print=...` 传入任务、`--output-format json` 返回 `conversation_id` 并支持 `--resume` 原会话跟进）。
